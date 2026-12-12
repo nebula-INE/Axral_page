@@ -29,59 +29,8 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const issue = context.payload.issue;
-            const body = issue.body || "";
-            const field = (label) => {
-              const marker = "### " + label + "\n";
-              const start = body.indexOf(marker);
-              if (start < 0) return "";
-              const valueStart = start + marker.length;
-              const next = body.indexOf("\n### ", valueStart);
-              return body.slice(valueStart, next < 0 ? body.length : next).trim();
-            };
-            const title = field("記事タイトル");
-            const date = field("掲載日");
-            const category = field("カテゴリ");
-            const summary = field("概要");
-            const products = field("対象プロダクト");
-            const tags = field("タグ");
-            const markdown = field("本文");
-            const publish = field("公開設定");
-            const categories = ["Company", "Product", "Update", "Event", "Media"];
-            if (!title || !summary || !markdown) throw new Error("タイトル・概要・本文は必須です。");
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || new Date(date + "T00:00:00Z").toISOString().slice(0, 10) !== date) {
-              throw new Error("掲載日は実在する YYYY-MM-DD 形式で入力してください。");
-            }
-            if (!categories.includes(category)) throw new Error("カテゴリが不正です。");
-            const split = value => value.split(",").map(v => v.trim()).filter(Boolean);
-            const blocks = [];
-            const chunks = markdown.replace(/\r\n/g, "\n").trim().split(/\n\s*\n/).filter(Boolean);
-            for (const chunk of chunks) {
-              const lines = chunk.split("\n");
-              if (lines.every(line => /^-\s+/.test(line))) {
-                blocks.push({ type: "list", items: lines.map(line => line.replace(/^-\s+/, "").trim()).filter(Boolean) });
-              } else if (lines.every(line => /^>\s?/.test(line))) {
-                blocks.push({ type: "quote", text: lines.map(line => line.replace(/^>\s?/, "")).join("\n").trim() });
-              } else if (/^##\s+/.test(lines[0])) {
-                blocks.push({ type: "heading", text: lines[0].replace(/^##\s+/, "").trim() });
-                const rest = lines.slice(1).join("\n").trim();
-                if (rest) blocks.push({ type: "paragraph", text: rest });
-              } else {
-                blocks.push({ type: "paragraph", text: chunk.trim() });
-              }
-            }
-            if (!blocks.length) throw new Error("本文ブロックがありません。");
-            const article = {
-              id: "news-" + date + "-" + issue.number,
-              date,
-              category,
-              title,
-              summary,
-              products: split(products),
-              tags: split(tags),
-              published: publish === "公開（レビュー後に反映）",
-              body: blocks
-            };
+            const { parseIssueBody } = require("./tools/newsroom-issue-parser.cjs");
+            const article = parseIssueBody(context.payload.issue.body, context.payload.issue.number);
             core.setOutput("article", JSON.stringify(article));
 
       - name: Add article and validate
