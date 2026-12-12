@@ -1,0 +1,34 @@
+name: Site validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'products/vo-se-vocal/index.html'
+      - 'products/vo-se-vocal/resources.html'
+      - 'tests/site-content.test.cjs'
+      - '.github/workflows/site-validation.yml'
+  pull_request:
+    paths:
+      - 'products/vo-se-vocal/index.html'
+      - 'products/vo-se-vocal/resources.html'
+      - 'tests/site-content.test.cjs'
+      - '.github/workflows/site-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Check product page links and release information
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate product page
+        run: node --test tests/site-content.test.cjs
