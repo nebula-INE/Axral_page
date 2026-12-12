@@ -24,7 +24,7 @@ window.AXRAL_ARTICLES = [
     "date": "2026-11-06",
     "category": "Product",
     "title": "VO-SE vocal — 歌声制作の新しい可能性を目指して",
-    "summary": "```markdown\n新しい歌声制作環境を目指して\n```",
+    "summary": "UTAU音源との互換性を大切にしながら、編集・再生・音声処理の品質を高める歌声制作環境を目指すVO-SE vocalの開発方針を紹介します。",
     "products": [
       "VO-SE vocal"
     ],
@@ -38,7 +38,7 @@ window.AXRAL_ARTICLES = [
     "body": [
       {
         "type": "paragraph",
-        "text": "```markdown\nAxralでは、歌声制作の可能性を広げるソフトウェア「VO-SE vocal」を開発しています。"
+        "text": "Axralでは、歌声制作の可能性を広げるソフトウェア「VO-SE vocal」を開発しています。"
       },
       {
         "type": "paragraph",
@@ -85,8 +85,8 @@ window.AXRAL_ARTICLES = [
         "text": "Axralでは、既存技術を置き換えるだけではなく、それぞれの技術の強みを活かせる形を模索しています。"
       },
       {
-        "type": "paragraph",
-        "text": "##操作性と品質へのこだわり"
+        "type": "heading",
+        "text": "操作性と品質へのこだわり"
       },
       {
         "type": "paragraph",
@@ -122,7 +122,7 @@ window.AXRAL_ARTICLES = [
       },
       {
         "type": "paragraph",
-        "text": "Axralは、これからも歌声制作の可能性を広げるための開発を続けていきます。\n```"
+        "text": "Axralは、これからも歌声制作の可能性を広げるための開発を続けていきます。"
       }
     ]
   }
