@@ -52,3 +52,49 @@ test("local links on the product page resolve to files or existing page anchors"
 test("product page no longer claims that no release assets are available", () => {
   assert.doesNotMatch(productPage, /Releasesに配布ファイルはありません|ダウンロード用ファイルは登録されていません/);
 });
+
+const mobileNavigationPaths = [
+  "newsroom.html",
+  "products/vo-se-vocal/resources.html",
+  "products/axral-inkvector/index.html",
+  "products/axral-mini-ai/index.html",
+  "products/vo-se-cut-studio/index.html",
+  "products/world-editor/index.html",
+];
+
+test("secondary pages expose a working mobile navigation menu", () => {
+  for (const relativePage of mobileNavigationPaths) {
+    const pagePath = pathJoin(root, relativePage);
+    const html = fs.readFileSync(pagePath, "utf8");
+    const panel = html.match(/<nav class="mobile-menu-panel" aria-label="モバイルナビゲーション">([\\s\\S]*?)<\\/nav>/);
+    assert.ok(panel, relativePage + " should include a mobile navigation panel");
+    assert.match(html, /<details class="mobile-menu">/);
+    assert.match(html, /@media\\(max-width:/);
+
+    const hrefs = [...panel[1].matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    assert.ok(hrefs.some((href) => href.includes("#products")), relativePage + " should link to products");
+    assert.ok(hrefs.some((href) => href.includes("newsroom.html")), relativePage + " should link to Newsroom");
+    for (const href of hrefs) {
+      if (/^(?:https?:|mailto:|tel:|javascript:)/i.test(href)) continue;
+      const [relativeFile, anchor] = href.split("#");
+      const targetPath = relativeFile
+        ? pathResolve(pathDirname(pagePath), relativeFile)
+        : pagePath;
+      assert.equal(fs.existsSync(targetPath), true, relativePage + " has missing mobile link: " + href);
+      if (anchor) {
+        const target = fs.readFileSync(targetPath, "utf8");
+        assert.equal(target.includes('id="' + anchor + '"'), true, relativePage + " has missing mobile anchor: " + href);
+      }
+    }
+  }
+});
+
+function pathJoin(...parts) {
+  return path.join(...parts);
+}
+function pathResolve(...parts) {
+  return path.resolve(...parts);
+}
+function pathDirname(value) {
+  return path.dirname(value);
+}
