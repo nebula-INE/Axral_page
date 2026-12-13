@@ -23,9 +23,9 @@ test("resource page exposes the release and support destinations", () => {
   for (const id of ["downloads", "development", "support"]) {
     assert.equal(resourcesPage.includes('id="' + id + '"'), true);
   }
-  assert.match(resourcesPage, /VO-SE_vocal_Win\.exe/);
-  assert.match(resourcesPage, /VO-SE_vocal_Mac_AppleSilicon\.dmg/);
-  assert.match(resourcesPage, /VO-SE_vocal_Mac_Intel\.dmg/);
+  assert.match(resourcesPage, /VO-SE_PRO_Win\.exe/);
+  assert.match(resourcesPage, /VO-SE_PRO_Mac\.zip/);
+  assert.match(resourcesPage, /VO-SE_PRO_Linux\.assemble\.sh/);
   assert.match(resourcesPage, /VO-SE_vocal_Linux_x86_64/);
   assert.match(resourcesPage, /vo-se-vocal_amd64\.deb/);
   assert.match(resourcesPage, /2026年8月18日/);
