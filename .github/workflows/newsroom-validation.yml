@@ -2,10 +2,12 @@ name: Newsroom validation
 
 on:
   push:
-    branches: [main, improve/homepage-hero]
+    branches: [main]
     paths:
       - 'newsroom-data.js'
       - 'tools/validate-newsroom.cjs'
+      - 'tools/newsroom-issue-parser.cjs'
+      - 'tests/newsroom-issue-parser.test.cjs'
       - '.github/workflows/newsroom-validation.yml'
       - '.github/ISSUE_TEMPLATE/newsroom-article.yml'
       - '.github/workflows/newsroom-article-request.yml'
@@ -14,6 +16,8 @@ on:
     paths:
       - 'newsroom-data.js'
       - 'tools/validate-newsroom.cjs'
+      - 'tools/newsroom-issue-parser.cjs'
+      - 'tests/newsroom-issue-parser.test.cjs'
       - '.github/workflows/newsroom-validation.yml'
       - '.github/ISSUE_TEMPLATE/newsroom-article.yml'
       - '.github/workflows/newsroom-article-request.yml'
@@ -25,7 +29,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate Newsroom articles
+    name: Validate Newsroom articles and submission parser
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -36,3 +40,5 @@ jobs:
           node-version: 20
       - name: Validate article data
         run: node tools/validate-newsroom.cjs
+      - name: Test Issue form parser
+        run: node --test tests/newsroom-issue-parser.test.cjs
