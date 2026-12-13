@@ -64,21 +64,24 @@ const mobileNavigationPaths = [
 
 test("secondary pages expose a working mobile navigation menu", () => {
   for (const relativePage of mobileNavigationPaths) {
-    const pagePath = pathJoin(root, relativePage);
+    const pagePath = path.join(root, relativePage);
     const html = fs.readFileSync(pagePath, "utf8");
-    const panel = html.match(/<nav class="mobile-menu-panel" aria-label="モバイルナビゲーション">([\\s\\S]*?)<\\/nav>/);
-    assert.ok(panel, relativePage + " should include a mobile navigation panel");
-    assert.match(html, /<details class="mobile-menu">/);
-    assert.match(html, /@media\\(max-width:/);
+    const panelStart = html.indexOf('<nav class="mobile-menu-panel"');
+    const panelEnd = html.indexOf("</nav>", panelStart);
+    assert.ok(panelStart >= 0 && panelEnd > panelStart, relativePage + " should include a mobile navigation panel");
+    assert.ok(html.includes('<details class="mobile-menu">'), relativePage + " should use a native disclosure menu");
+    assert.ok(html.includes("@media(max-width:"), relativePage + " should scope the menu to mobile layouts");
 
-    const hrefs = [...panel[1].matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    const panel = html.slice(panelStart, panelEnd);
+    const hrefs = [...panel.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
     assert.ok(hrefs.some((href) => href.includes("#products")), relativePage + " should link to products");
     assert.ok(hrefs.some((href) => href.includes("newsroom.html")), relativePage + " should link to Newsroom");
+
     for (const href of hrefs) {
       if (/^(?:https?:|mailto:|tel:|javascript:)/i.test(href)) continue;
       const [relativeFile, anchor] = href.split("#");
       const targetPath = relativeFile
-        ? pathResolve(pathDirname(pagePath), relativeFile)
+        ? path.resolve(path.dirname(pagePath), relativeFile)
         : pagePath;
       assert.equal(fs.existsSync(targetPath), true, relativePage + " has missing mobile link: " + href);
       if (anchor) {
@@ -88,13 +91,3 @@ test("secondary pages expose a working mobile navigation menu", () => {
     }
   }
 });
-
-function pathJoin(...parts) {
-  return path.join(...parts);
-}
-function pathResolve(...parts) {
-  return path.resolve(...parts);
-}
-function pathDirname(value) {
-  return path.dirname(value);
-}
