@@ -94,7 +94,8 @@ test("secondary pages expose a working mobile navigation menu", () => {
 
 test("main navigation does not expose a separate developer entry", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  const navigation = html.match(/<nav class="nav-links"[^>]*>([\\s\\S]*?)<\\/nav>/);
-  assert.ok(navigation, "main navigation should exist");
-  assert.doesNotMatch(navigation[1], /開発者|>Developer</i);
+  const navigationStart = html.indexOf('<nav class="nav-links"');
+  const navigationEnd = html.indexOf("</nav>", navigationStart);
+  assert.ok(navigationStart >= 0 && navigationEnd > navigationStart, "main navigation should exist");
+  assert.doesNotMatch(html.slice(navigationStart, navigationEnd), /開発者|>Developer</i);
 });
