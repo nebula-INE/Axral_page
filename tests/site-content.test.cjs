@@ -99,3 +99,11 @@ test("main navigation does not expose a separate developer entry", () => {
   assert.ok(navigationStart >= 0 && navigationEnd > navigationStart, "main navigation should exist");
   assert.doesNotMatch(html.slice(navigationStart, navigationEnd), /開発者|>Developer</i);
 });
+
+
+test("homepage content stays visible when JavaScript is unavailable", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(html, /\.reveal\\{opacity:1;transform:none;/);
+  assert.match(html, /\.js-reveal-ready \.reveal:not\\(\\.visible\\)\\{opacity:0;/);
+  assert.match(html, /document\\.body\\.classList\\.add\\('js-reveal-ready'\\)/);
+});
