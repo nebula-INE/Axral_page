@@ -94,8 +94,9 @@
     .footer-brand{font-size:18px;font-weight:750;letter-spacing:-.075em}
     .footer-copy,.footer-links{font-size:11px;color:var(--muted)}
     .footer-links{display:flex;gap:20px;flex-wrap:wrap}
-    .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-    .reveal.visible{opacity:1;transform:translateY(0)}
+    .reveal{opacity:1;transform:none;transition:opacity .7s ease,transform .7s ease}
+    .js-reveal-ready .reveal:not(.visible){opacity:0;transform:translateY(18px)}
+    .js-reveal-ready .reveal.visible{opacity:1;transform:translateY(0)}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{animation:none!important;transition:none!important}}
     @media(max-width:760px){
       .nav{height:60px}.nav-inner{padding:0 18px}.menu-toggle{display:block}.nav-cta{margin-left:auto}
@@ -229,12 +230,23 @@
     document.addEventListener('click', event => { if (links.classList.contains('open') && !event.target.closest('.nav-inner')) closeMenu(); });
     window.addEventListener('resize', () => { if (window.matchMedia('(min-width: 761px)').matches) closeMenu(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && links.classList.contains('open')) { closeMenu(); toggle.focus(); } });
+    const revealElements = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
-    }, {threshold: 0.12});
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-    } else { document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible')); }
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {threshold: 0.12});
+      revealElements.forEach(el => observer.observe(el));
+      // Enable hiding only after the observer is ready. If JavaScript fails earlier,
+      // the page remains readable instead of leaving every reveal section transparent.
+      document.body.classList.add('js-reveal-ready');
+    } else {
+      revealElements.forEach(el => el.classList.add('visible'));
+    }
   </script>
 </body>
 </html>
