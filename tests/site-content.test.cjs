@@ -52,3 +52,50 @@ test("local links on the product page resolve to files or existing page anchors"
 test("product page no longer claims that no release assets are available", () => {
   assert.doesNotMatch(productPage, /Releasesに配布ファイルはありません|ダウンロード用ファイルは登録されていません/);
 });
+
+const mobileNavigationPaths = [
+  "newsroom.html",
+  "products/vo-se-vocal/resources.html",
+  "products/axral-inkvector/index.html",
+  "products/axral-mini-ai/index.html",
+  "products/vo-se-cut-studio/index.html",
+  "products/world-editor/index.html",
+];
+
+test("secondary pages expose a working mobile navigation menu", () => {
+  for (const relativePage of mobileNavigationPaths) {
+    const pagePath = path.join(root, relativePage);
+    const html = fs.readFileSync(pagePath, "utf8");
+    const panelStart = html.indexOf('<nav class="mobile-menu-panel"');
+    const panelEnd = html.indexOf("</nav>", panelStart);
+    assert.ok(panelStart >= 0 && panelEnd > panelStart, relativePage + " should include a mobile navigation panel");
+    assert.ok(html.includes('<details class="mobile-menu">'), relativePage + " should use a native disclosure menu");
+    assert.ok(html.includes("@media(max-width:"), relativePage + " should scope the menu to mobile layouts");
+
+    const panel = html.slice(panelStart, panelEnd);
+    const hrefs = [...panel.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    assert.ok(hrefs.some((href) => href.includes("#products")), relativePage + " should link to products");
+    assert.ok(hrefs.some((href) => href.includes("newsroom.html")), relativePage + " should link to Newsroom");
+
+    for (const href of hrefs) {
+      if (/^(?:https?:|mailto:|tel:|javascript:)/i.test(href)) continue;
+      const [relativeFile, anchor] = href.split("#");
+      const targetPath = relativeFile
+        ? path.resolve(path.dirname(pagePath), relativeFile)
+        : pagePath;
+      assert.equal(fs.existsSync(targetPath), true, relativePage + " has missing mobile link: " + href);
+      if (anchor) {
+        const target = fs.readFileSync(targetPath, "utf8");
+        assert.equal(target.includes('id="' + anchor + '"'), true, relativePage + " has missing mobile anchor: " + href);
+      }
+    }
+  }
+});
+
+test("main navigation does not expose a separate developer entry", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const navigationStart = html.indexOf('<nav class="nav-links"');
+  const navigationEnd = html.indexOf("</nav>", navigationStart);
+  assert.ok(navigationStart >= 0 && navigationEnd > navigationStart, "main navigation should exist");
+  assert.doesNotMatch(html.slice(navigationStart, navigationEnd), /開発者|>Developer</i);
+});
