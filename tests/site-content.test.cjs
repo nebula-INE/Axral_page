@@ -103,7 +103,7 @@ test("main navigation does not expose a separate developer entry", () => {
 
 test("homepage content stays visible when JavaScript is unavailable", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(html, /\.reveal\\{opacity:1;transform:none;/);
-  assert.match(html, /\.js-reveal-ready \.reveal:not\\(\\.visible\\)\\{opacity:0;/);
-  assert.match(html, /document\\.body\\.classList\\.add\\('js-reveal-ready'\\)/);
+  assert.equal(html.includes(".reveal{opacity:1;transform:none;"), true);
+  assert.equal(html.includes(".js-reveal-ready .reveal:not(.visible){opacity:0;"), true);
+  assert.equal(html.includes("document.body.classList.add('js-reveal-ready')"), true);
 });
